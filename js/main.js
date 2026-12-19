@@ -563,8 +563,10 @@ function onCorrect(g) {
   if (learnedNote) { sub += ' · ⭐ נלמדה!'; learnedNote = null; }
   toast(`נכון! +${pts}${mult > 1 ? `  (×${mult}${g.bossKey ? ' ×2 בוס' : ''})` : g.bossKey ? ' (×2 בוס)' : ''}`, sub, 'good');
   if (f.say) say(f.say);
-  if (g.crashed) { showFeedback(g, null, false, { info: true }); if (!G.crashList.includes(g.q.id)) G.crashList.push(g.q.id); }
-  else if (mode.celebrate) danceWord(mode.celebrate(g.q));
+  // תשובה נכונה — אף פעם לא עוצרים את הריצה, גם אם הייתה התנגשות לפני השער.
+  // (ההתנגשות כבר עלתה בלב; המילה רק נרשמת לרשימת "לחזור עליהן" בסיכום)
+  if (g.crashed && !G.crashList.includes(g.q.id)) G.crashList.push(g.q.id);
+  if (mode.celebrate) danceWord(mode.celebrate(g.q));
   if (g.bossKey && G.boss) {
     G.boss.phase = 'defeat'; G.boss.t = 0;
     banner(`ניצחת את ${mode.bosses.list[g.bossKey].name}!`, mode.bosses.win, 'good');
