@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Catch it — לומדים בריצה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading">טוען…</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div class="stat" id="st-score">
+      <span class="lbl">ניקוד</span>
+      <b id="score">0</b>
+      <span id="mult" class="mult">×1</span>
+    </div>
+    <div id="qcard" class="hidden">
+      <div id="qtopic"></div>
+      <div class="qrow"><div id="qtext"></div><button id="btn-say" class="say hidden" title="הגייה (V)">🔊</button></div>
+      <div id="answers" dir="ltr">
+        <div class="ans l0"></div><div class="ans l1"></div><div class="ans l2"></div>
+      </div>
+      <div id="twoway-hint" class="hidden">שאלה עם שתי תשובות — המסלול האמצעי סגור</div>
+      <div id="qtimer"><i id="qtimer-bar"></i></div>
+    </div>
+    <div class="stat" id="st-right">
+      <div id="lives">❤❤❤</div>
+      <div class="coinrow"><span class="coin-ic"></span><b id="coins">0</b></div>
+    </div>
+  </div>
+  <div id="powers">
+    <button id="btn-idk" class="pw">🤷 50/50 <kbd>Q</kbd><span class="cnt">0</span></button>
+    <button id="btn-mag" class="pw">🧲 מגנט <kbd>E</kbd><span class="cnt">0</span></button>
+    <div id="shield-ind" class="ind hidden"></div>
+    <div id="magnet-ind" class="ind hidden"></div>
+  </div>
+  <button id="btn-pause" title="השהיה (P)">⏸</button>
+  <div id="practice-tag" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="banner"></div>
+</div>
+
+<!-- תפריט פתיחה -->
+<div id="ov-menu" class="overlay menu">
+  <div class="menu-wrap">
+    <header class="menu-top">
+      <div class="brand"><b dir="ltr">Catch it</b><span>לומדים בריצה</span></div>
+      <button id="hello" class="hello" title="החלפת שם">
+        <span id="hello-avatar" class="avatar">🧑</span>
+        <span class="hello-tx"><small>שלום,</small><b id="hello-name"></b></span>
+        <span class="edit">✏️</span>
+      </button>
+      <div class="menu-chips">
+        <span class="chip wallet-chip" title="לכל מקצוע ארנק משלו: מנדטים באזרחות, דולרים באנגלית"><span class="coin-ic"></span> <b id="menu-wallet">0</b> <span id="menu-coin-name">מנדטים</span></span>
+        <button id="btn-mute" class="chip icon" title="צליל">🔊</button>
+      </div>
+    </header>
+
+    <div class="cards">
+      <div class="mode-card m-civics" data-mode="civics" role="button" tabindex="0" aria-pressed="true">
+        <div class="art">
+          <svg viewBox="0 0 200 120" aria-hidden="true">
+            <circle cx="150" cy="38" r="22" fill="#ffd98a" opacity=".85"/>
+            <path d="M0 96 Q50 82 100 92 T200 88 V120 H0Z" fill="#8a4a2c" opacity=".55"/>
+            <rect x="24" y="92" width="152" height="10" rx="2" fill="#e9d3a8"/>
+            <rect x="30" y="86" width="140" height="7" fill="#f3e2bd"/>
+            <rect x="38" y="44" width="124" height="42" fill="#f6e7c8"/>
+            <g fill="#c9a777">
+              <rect x="44" y="50" width="7" height="36"/><rect x="56" y="50" width="7" height="36"/><rect x="68" y="50" width="7" height="36"/><rect x="80" y="50" width="7" height="36"/><rect x="92" y="50" width="7" height="36"/>
+              <rect x="104" y="50" width="7" height="36"/><rect x="116" y="50" width="7" height="36"/><rect x="128" y="50" width="7" height="36"/><rect x="140" y="50" width="7" height="36"/><rect x="152" y="50" width="5" height="36"/>
+            </g>
+            <rect x="30" y="36" width="140" height="9" rx="1.5" fill="#fff4dc"/>
+            <rect x="96" y="14" width="2" height="22" fill="#5a3b2a"/>
+            <path d="M98 15 h20 v12 h-20z" fill="#fff"/><path d="M98 17 h20 v2 h-20z M98 23 h20 v2 h-20z" fill="#2f6fd6"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2>אזרחות</h2>
+          <p>מרוץ הכנסת · אוספים מנדטים</p>
+          <div class="best">שיא: <b>0</b></div>
+          <div class="card-links">
+            <button class="lnk lnk-practice">🎯 תרגול לפי נושא</button>
+            <button class="lnk lnk-board">🏆 שיאים</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-card m-english" data-mode="english" role="button" tabindex="0" aria-pressed="false">
+        <div class="art">
+          <svg viewBox="0 0 200 120" aria-hidden="true">
+            <g fill="#ffe9a8"><circle cx="20" cy="18" r="1.4"/><circle cx="48" cy="9" r="1"/><circle cx="176" cy="14" r="1.3"/><circle cx="160" cy="30" r="1"/><circle cx="36" cy="38" r="1"/></g>
+            <path d="M0 98 L18 78 L34 86 L52 70 L72 84 V120 H0Z" fill="#3a2350"/>
+            <g fill="#2a1a3d"><rect x="128" y="62" width="12" height="58"/><rect x="142" y="48" width="14" height="72"/><rect x="158" y="70" width="10" height="50"/><rect x="170" y="56" width="16" height="64"/><rect x="188" y="76" width="12" height="44"/></g>
+            <g fill="#ffcf5a" opacity=".8"><rect x="145" y="56" width="2" height="2"/><rect x="150" y="64" width="2" height="2"/><rect x="174" y="64" width="2" height="2"/><rect x="179" y="78" width="2" height="2"/><rect x="131" y="72" width="2" height="2"/></g>
+            <rect x="78" y="100" width="44" height="20" fill="#7d8f7a"/>
+            <rect x="74" y="96" width="52" height="6" fill="#93a58f"/>
+            <path d="M88 96 L92 58 Q100 50 108 58 L112 96Z" fill="#5fb7a0"/>
+            <path d="M93 62 L84 24 L79 26 L89 64Z" fill="#5fb7a0"/>
+            <rect x="77" y="16" width="10" height="9" rx="1.5" fill="#5fb7a0"/>
+            <path d="M82 16 C76 10 80 4 82 0 C85 5 89 9 82 16Z" fill="#ffb02e"/>
+            <circle cx="100" cy="48" r="7" fill="#5fb7a0"/>
+            <path d="M91 44 L86 36 M95 41 L93 32 M100 40 V30 M105 41 L107 32 M109 44 L114 36" stroke="#5fb7a0" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="106" y="66" width="9" height="13" rx="1" fill="#4c9a86" transform="rotate(-12 110 72)"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2>אנגלית</h2>
+          <p>ריצה באמריקה · אוספים דולרים</p>
+          <div class="best">שיא: <b>0</b></div>
+          <div class="card-links">
+            <button class="lnk lnk-board">🏆 שיאים</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tracks-wrap"><div class="tracks-title">🛤️ מסלול</div><div id="tracks" class="tracks" role="group" aria-label="בחירת מסלול"></div></div>
+
+    <div class="menu-actions">
+      <button id="btn-play" class="big">▶ שחק</button>
+      <button id="btn-shop">🛒 חנות</button>
+      <button id="btn-skins">👔 סקינים</button>
+      <button id="btn-howto">❓ איך משחקים</button>
+    </div>
+    <div id="menu-inv" class="muted"></div>
+    <div id="menu-note" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- הגדרות אנגלית -->
+<div id="ov-english" class="overlay hidden">
+  <div class="panel wide">
+    <h2>🗽 אנגלית — מה מתרגלים?</h2>
+    <h3 class="sub">קטגוריה</h3>
+    <div id="en-cats" class="choice-grid"></div>
+    <h3 class="sub">כיוון</h3>
+    <div id="en-dirs" class="choice-row"></div>
+    <p class="muted">מילה שעניתם עליה נכון 3 פעמים ברצף מסומנת ⭐ "נלמדה" ומופיעה פחות. מילה שטעיתם בה חוזרת בהמשך הריצה.</p>
+    <div class="btn-row sticky-actions">
+      <button id="btn-en-go" class="primary">▶ יאללה, רצים</button>
+      <button id="btn-en-back">חזרה</button>
+    </div>
+  </div>
+</div>
+
+<!-- איך משחקים -->
+<div id="ov-howto" class="overlay hidden">
+  <div class="panel wide">
+    <h2>❓ איך משחקים</h2>
+    <ul class="howto">
+      <li><b>רצים, ועונים בריצה.</b> כל כמה שניות מגיע שער עם שאלה ושלוש תשובות, אחת בכל מסלול. עוברים במסלול של התשובה הנכונה.</li>
+      <li><b>שליטה:</b> <kbd>←</kbd><kbd>→</kbd> מעבר מסלול · <kbd>↑</kbd> קפיצה · <kbd>↓</kbd> החלקה. בנייד: החלקה באצבע לאותם כיוונים.</li>
+      <li><b>מכשולים:</b> קופצים מעל נמוכים, מחליקים מתחת לגבוהים, ועוקפים יצורים. התנגשות = לב אחד פחות.</li>
+      <li><b>3 חיים.</b> טעות בתשובה או התנגשות מורידות לב. אחרי טעות מוצגת התשובה הנכונה עם טיפ לזכירה, והשאלה תחזור בהמשך.</li>
+      <li><b>ניקוד:</b> 100 לכל תשובה נכונה, ומכפיל שעולה ברצף (×2, ×3…). בוס כל כמה שאלות — ניקוד כפול.</li>
+      <li><b>מטבעות:</b> באזרחות אוספים מנדטים ובאנגלית דולרים — לכל מקצוע ארנק משלו, ובחנות משלמים במטבע של המקצוע. בחנות (גם מתוך ההשהיה): הצלת חיים, 50/50 (<kbd>Q</kbd>), מגן רצף, מגנט (<kbd>E</kbd>) וסקינים. הכול יקר — צריך לאסוף!</li>
+      <li><b>באנגלית:</b> בוחרים קטגוריה וכיוון תרגום. <kbd>V</kbd> או 🔊 משמיעים את המילה, ואחרי טעות מוצג משפט לדוגמה.</li>
+      <li><b>עוד:</b> <kbd>P</kbd> השהיה · <kbd>M</kbd> צליל. שיא נפרד ולוח שיאים נפרד לכל מצב.</li>
+    </ul>
+    <button id="btn-howto-back">חזרה</button>
+  </div>
+</div>
+<!-- תרגול -->
+<div id="ov-practice" class="overlay hidden">
+  <div class="panel wide">
+    <h2 id="practice-title">🎯 תרגול לפי נושא</h2>
+    <p class="muted">רק השאלות של הנושא שבחרתם, עם חזרה על מה שטעיתם בו. בלי בוסים, והניקוד לא נכנס ללוח השיאים.</p>
+    <label class="toggle"><input type="checkbox" id="calm-toggle"> ריצה רגועה — בלי מכשולים, רק שאלות ומטבעות</label>
+    <div id="topic-list"></div>
+    <button id="btn-practice-back">חזרה</button>
+  </div>
+</div>
+
+<!-- לוח שיאים -->
+<div id="ov-board" class="overlay hidden">
+  <div class="panel wide">
+    <h2 id="board-title">🏆 לוח השיאים</h2>
+    <div id="board-msg" class="muted"></div>
+    <ol id="board-list"></ol>
+    <button id="btn-board-back">חזרה</button>
+  </div>
+</div>
+
+<!-- חנות -->
+<div id="ov-shop" class="overlay hidden">
+  <div class="panel wide">
+    <h2>🛒 חנות</h2>
+    <div class="wallet-line">בארנק: <span class="coin-ic"></span> <b id="shop-wallet">0</b> <span id="shop-coin-name">מנדטים</span></div>
+    <div class="shop-tabs">
+      <button class="shop-tab on" data-tab="items">⚡ שדרוגים</button>
+      <button class="shop-tab" data-tab="skins">👔 סקינים</button>
+    </div>
+    <div id="shop-items"></div>
+    <button id="btn-shop-back">חזרה</button>
+  </div>
+</div>
+
+<!-- משוב אחרי טעות -->
+<div id="ov-feedback" class="overlay hidden">
+  <div class="panel fb">
+    <div class="fb-title" id="fb-title">לא נכון 😕</div>
+    <div id="fb-q" class="fb-q"></div>
+    <div class="fb-line bad" id="fb-chosen-line"><span>בחרת:</span> <b id="fb-chosen"></b></div>
+    <div class="fb-line good"><span id="fb-right-label">התשובה הנכונה:</span> <b id="fb-right"></b></div>
+    <div class="fb-tip">💡 <span id="fb-tip"></span> <button id="fb-say" class="say hidden" title="הגייה">🔊</button></div>
+    <div id="fb-example-wrap" class="fb-example hidden"><span class="lbl">משפט לדוגמה</span><span id="fb-example" dir="ltr"></span></div>
+    <div id="fb-shield" class="fb-shield hidden">🛡️ מגן הרצף שמר על הרצף והמכפיל שלך</div>
+    <div class="fb-foot"><span id="fb-lives"></span><span id="fb-count"></span></div>
+    <button id="btn-fb">המשך <kbd>רווח</kbd></button>
+  </div>
+</div>
+
+<!-- סוף ריצה -->
+<div id="ov-over" class="overlay hidden">
+  <div class="panel wide">
+    <h2 id="ov-title">סוף הריצה</h2>
+    <div id="ov-score" class="big-score">0</div>
+    <div id="ov-best" class="muted"></div>
+    <div id="ov-stats"></div>
+    <div id="ov-learned" class="hidden"></div>
+    <button id="btn-revive" class="big hidden"></button>
+    <div id="submit-wrap" class="submit hidden">
+      <label for="name-input">רוצים להופיע בלוח השיאים? בחרו שם:</label>
+      <div class="submit-row">
+        <input id="name-input" maxlength="16" autocomplete="nickname" placeholder="השם שלך">
+        <button id="btn-submit" class="primary">שליחה ללוח</button>
+      </div>
+      <div id="submit-msg" class="muted"></div>
+    </div>
+    <div id="ov-review-wrap" class="hidden">
+      <h3 id="ov-review-title">לחזרה — השאלות שטעית בהן</h3>
+      <ul id="ov-review"></ul>
+    </div>
+    <div class="btn-row sticky-actions">
+      <button id="btn-again" class="primary">↻ שוב</button>
+      <button id="btn-over-shop">🛒 חנות</button>
+      <button id="btn-over-board">🏆 שיאים</button>
+      <button id="btn-over-menu">תפריט</button>
+    </div>
+  </div>
+</div>
+
+<!-- היכרות: בפעם הראשונה שואלים איך קוראים לך (נשמר במכשיר) -->
+<div id="ov-name" class="overlay hidden">
+  <div class="panel welcome">
+    <div class="wave">👋</div>
+    <h2>ברוכים הבאים ל-<span dir="ltr">Catch it</span>!</h2>
+    <p class="muted">איך קוראים לך? השם יישמר במכשיר הזה, ויופיע גם בלוח השיאים.</p>
+    <input id="first-name" maxlength="16" autocomplete="nickname" placeholder="השם שלך">
+    <div id="first-name-msg" class="muted"></div>
+    <button id="btn-first-name" class="big">יאללה, מתחילים ▶</button>
+  </div>
+</div>
+
+<!-- השהיה -->
+<div id="ov-sound" class="overlay hidden">
+  <div class="panel sound-panel">
+    <h2>🔊 סאונד</h2>
+    <div class="snd-row">
+      <button id="snd-music-on" class="snd-toggle" title="מוזיקה פועלת / כבויה">🎵</button>
+      <label for="snd-music">מוזיקה</label>
+      <input type="range" id="snd-music" min="0" max="100" step="5">
+    </div>
+    <div class="snd-row">
+      <button id="snd-sfx-on" class="snd-toggle" title="אפקטים פועלים / כבויים">🔔</button>
+      <label for="snd-sfx">אפקטים</label>
+      <input type="range" id="snd-sfx" min="0" max="100" step="5">
+    </div>
+    <p class="muted">המוזיקה נכתבה בקוד במיוחד למשחק. מקש <kbd>M</kbd> משתיק או מחזיר הכול. ההגדרות נשמרות במכשיר.</p>
+    <button id="btn-sound-back" class="big">✓ סגירה</button>
+  </div>
+</div>
+<div id="ov-pause" class="overlay hidden">
+  <div class="panel">
+    <h2>⏸ השהיה</h2>
+    <button id="btn-resume" class="big">▶ המשך</button>
+    <button id="btn-pause-shop">🛒 חנות</button>
+    <button id="btn-pause-sound">🔊 סאונד</button>
+    <button id="btn-pause-menu">יציאה לתפריט</button>
+  </div>
+</div>
+
+<script type="module">
+  // מחכים לגופן כדי שהטקסטים בתלת-ממד יצוירו בו
+  await Promise.race([
+    Promise.all([document.fonts.load('800 40px Rubik'), document.fonts.load('700 40px Rubik')]),
+    new Promise((r) => setTimeout(r, 2000)),
+  ]);
+  await import('./js/main.js');
+</script>
+</body>
+</html>
