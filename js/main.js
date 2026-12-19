@@ -561,7 +561,9 @@ function onCorrect(g) {
   const f = mode.feedback(g.q);
   let sub = f.tip;
   if (learnedNote) { sub += ' · ⭐ נלמדה!'; learnedNote = null; }
-  toast(`נכון! +${pts}${mult > 1 ? `  (×${mult}${g.bossKey ? ' ×2 בוס' : ''})` : g.bossKey ? ' (×2 בוס)' : ''}`, sub, 'good');
+  // בלי ריבוע באמצע המסך (הסתיר מכשולים) — רק "+100" קטן שעולה ליד הניקוד
+  scorePop(`+${pts}${mult > 1 ? ` ×${mult}` : ''}`);
+  void sub;
   if (f.say) say(f.say);
   // תשובה נכונה — אף פעם לא עוצרים את הריצה, גם אם הייתה התנגשות לפני השער.
   // (ההתנגשות כבר עלתה בלב; המילה רק נרשמת לרשימת "לחזור עליהן" בסיכום)
@@ -1603,6 +1605,16 @@ function blendEnv(dt) {
   renderer.toneMappingExposure += (e.exposure - renderer.toneMappingExposure) * k;
 }
 
+function scorePop(text) {
+  const box = $('st-score');
+  box.querySelectorAll('.score-pop').forEach((p) => p.remove());
+  const p = document.createElement('span');
+  p.className = 'score-pop';
+  p.dir = 'ltr';
+  p.textContent = text;
+  box.appendChild(p);
+  setTimeout(() => p.remove(), 1300);
+}
 // אנימציית "האותיות של המילה מתחברות ורוקדות" אחרי תשובה נכונה
 const DANCE_COLORS = ['#ff4d6d', '#ffb703', '#3ddc97', '#4cc9f0', '#9b5de5', '#f15bb5', '#ff7f11'];
 function danceWord(word) {
